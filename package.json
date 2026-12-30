@@ -1,0 +1,9 @@
+{
+  "name": "arosisi.github.io",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static portfolio built with The Monospace Web",
+  "scripts": {
+    "start": "python3 -m http.server 8000"
+  }
+}

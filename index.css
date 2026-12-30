@@ -188,6 +188,15 @@ p {
   hyphens: auto;
 }
 
+.credit {
+  color: var(--text-color-alt);
+  font-size: 0.85rem;
+}
+.credit a:link,
+.credit a:visited {
+  color: inherit;
+}
+
 img, video {
   display: block;
   width: 100%;
