@@ -190,11 +190,28 @@ th {
 .header {
   margin-bottom: calc(var(--line-height) * 2);
 }
-.header h1 {
+.header .title {
+  font-weight: var(--font-weight-bold);
+  font-size: 2rem;
+  line-height: calc(2 * var(--line-height));
   margin: 0;
+  text-transform: uppercase;
+}
+.header th {
+  white-space: nowrap;
 }
 .header tr td:last-child {
   text-align: right;
+}
+
+/* Main page heading: larger than section headings, smaller than the header title */
+h1.page-title {
+  font-size: 1.5rem;
+  line-height: calc(1.5 * var(--line-height));
+  margin-bottom: calc(var(--line-height) * 2);
+}
+article h2 {
+  text-transform: none;
 }
 
 p {
@@ -465,24 +482,14 @@ label input {
 .grid:has(> :last-child:nth-child(8)) { --grid-cells: 8; }
 .grid:has(> :last-child:nth-child(9)) { --grid-cells: 9; }
 
-/* BREADCRUMBS */
+/* BACK LINK */
 
-.breadcrumbs ol {
-  display: flex;
-  flex-wrap: wrap;
-  column-gap: 1ch;
+.back-link a {
+  text-decoration: none;
 }
-.breadcrumbs li,
-.breadcrumbs li > * {
-  margin-top: 0;
-}
-.breadcrumbs li:before {
-  content: none;
-}
-.breadcrumbs li + li:before {
-  content: "/";
-  margin-right: 1ch;
-  color: var(--text-color-alt);
+.back-link a span + span {
+  text-decoration: underline;
+  text-decoration-thickness: var(--border-thickness);
 }
 
 /* DEBUG UTILITIES */
@@ -504,8 +511,4 @@ label input {
 
 .debug .off-grid {
   background: rgba(255, 0, 0, 0.1);
-}
-
-.debug-toggle-label {
-  text-align: right;
 }

@@ -6,6 +6,17 @@ JetBrains Mono is self-hosted in `fonts/` (variable woff2, SIL Open Font License
 
 `favicon.ico` stays at the root for the browser tab icon (browsers request `/favicon.ico` automatically).
 
+## SEO constraints (Bing Webmaster Tools)
+
+Bing Webmaster Tools' SEO report checks each public page against these rules. Keep them in mind whenever adding or editing a page:
+
+- **`<title>`**: 15–69 characters (Bing flags fewer than 15 or 70+).
+- **`<meta name="description">`**: 25–160 characters (Bing flags anything outside that range).
+- **`<h1>`**: exactly one per page, directly in the main page content inside `<body>` and **outside** the layout `<table class="header">`. Use `<h1 class="page-title">` for the main section/article heading; Bing did not detect an `<h1>` nested inside the header table, so do not put the page's only `<h1>` there.
+- **Header branding**: keep `<div class="title">Tom Nguyen</div>` in the header table (not `<h1>`), styled prominently at 2rem uppercase by `.header .title` in `index.css`. Keep `.header .title`, `h1.page-title`, and `article h2` CSS rules intact — they preserve the visual hierarchy (site name 2rem > page heading 1.5rem > section headings 1rem) while satisfying the heading rules.
+- **Heading hierarchy**: page content uses `<h1 class="page-title">`, then `<h2>`, `<h3>`, etc. In `article`, `<h2>` has `text-transform: none` so section headings still look like the original `<h3>`s.
+- After changing any page, update `sitemap.xml` `<lastmod>` and request a re-index in Bing Webmaster Tools to clear reported issues.
+
 ## Preview locally
 
 ```sh

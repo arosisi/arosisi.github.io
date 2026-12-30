@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Building the backend for Memries with AI assistance, hard free-tier ceilings, and Cloudflare Workers' 10 ms CPU limit." />
-  <title>Two Interesting Constraints Behind a $0 Photo-Sharing Backend | Tom Nguyen</title>
+  <title>Two Interesting Constraints Behind a $0 Backend | Tom Nguyen</title>
   <link rel="icon" href="../../favicon.ico" sizes="any" />
   <link rel="preload" href="../../fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../../reset.css" />
@@ -13,8 +13,8 @@
 <body>
   <table class="header">
     <tr>
-      <td colspan="2" rowspan="2" class="width-auto">
-        <h1 class="title">Tom Nguyen</h1>
+      <td colspan="2" rowspan="3" class="width-auto">
+        <div class="title">Tom Nguyen</div>
         <span class="subtitle">Software developer, Vancouver Canada</span>
       </td>
       <th>Updated</th>
@@ -23,6 +23,10 @@
     <tr>
       <th>Site</th>
       <td class="width-min"><a href="https://github.com/arosisi/arosisi.github.io" target="_blank" rel="noopener noreferrer">Source</a></td>
+    </tr>
+    <tr>
+      <th>Debug mode</th>
+      <td class="width-min"><input type="checkbox" class="debug-toggle" aria-label="Debug mode" /></td>
     </tr>
   </table>
 
@@ -34,27 +38,17 @@
     <a href="../../contact/">Contact</a>
   </nav>
 
-  <label class="debug-toggle-label"><input type="checkbox" class="debug-toggle" /> Debug mode</label>
-
-  <hr />
-
-  <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <ol>
-      <li><a href="../../">Home</a></li>
-      <li><a href="../">Blog</a></li>
-      <li aria-current="page">Two Interesting Constraints</li>
-    </ol>
-  </nav>
+  <p class="back-link"><a href="../"><span aria-hidden="true">←</span> <span>All posts</span></a></p>
 
   <article>
-    <h2>Two Interesting Constraints Behind a $0 Photo-Sharing Backend</h2>
+    <h1 class="page-title">Two Interesting Constraints Behind a $0 Photo-Sharing Backend</h1>
     <p>Building the backend for Memries with AI assistance, hard free-tier ceilings, and Cloudflare Workers' 10 ms CPU limit.</p>
     <p class="credit"><time datetime="2026-12-30">2026-12-30</time></p>
 
     <p>I recently shipped <strong>Memries</strong>, a small photo app for iOS and Android that shuffles old photos from your camera roll and lets you share favorites with close friends. It was fun to build over the holidays, even when AI wrote all of the code and none of the engineering problems I ran into were particularly challenging.</p>
     <p>AI writing 100% of the code is another topic on its own. About the problems I faced, two were interesting enough to share here: keeping the entire production setup strictly at $0 a month, and fitting every request inside Cloudflare Workers' 10 ms CPU budget.</p>
 
-    <h3>1. Designing for a $0 ceiling</h3>
+    <h2>1. Designing for a $0 ceiling</h2>
     <p>The potential cost lay with the app backend. I wasn't gonna roll my own services, but the typical managed services that AI likes to suggest either start billing the moment you deploy, or they do have a free tier but it's so limited that you will be hit at moderate scale or the moment someone spams your upload endpoint.</p>
     <p>So I did some research (or rather asked AI to look harder for free stuff) and stitched together free tiers across a few services:</p>
     <ul>
@@ -66,7 +60,7 @@
     </ul>
     <p>With AI, putting a stack like this together is way easier than before, to the point of feeling effortless, but there is something satisfying about baking hard caps into the system so it cannot accidentally cross into paid usage. Every upload checks a global <code>r2_bytes</code> counter with an 8 GB ceiling, a 5,000-upload daily global cap, and a 25-upload daily limit per user in a single atomic SQL batch. You sleep well at night, knowing that you won't get a surprise bill when you wake up.</p>
 
-    <h3>2. Living inside 10 ms of CPU</h3>
+    <h2>2. Living inside 10 ms of CPU</h2>
     <p>Cloudflare's Free plan gives each Worker invocation 10 ms of CPU time, <em>not</em> network or database I/O wait time, <em>only</em> CPU time.</p>
     <p>This 10 ms budget is actually very generous if you stay out of your own way:</p>
     <ul>
