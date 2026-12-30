@@ -33,6 +33,8 @@ Pages: `/`, `/about/`, `/projects/`, `/blog/`, `/blog/two-interesting-constraint
 
 Set `FORM_ENDPOINT` at the top of `script.js` to your Formspree URL to enable submissions. Until then the form displays a "not configured" message.
 
+Submissions use the reCAPTCHA v2 checkbox: the public site key is in the `data-sitekey` attribute of `.g-recaptcha` on `contact/index.html`, and the matching **secret key** must be entered in the Formspree form's Settings under Spam protection → Custom reCAPTCHA. `arosisi.github.io` needs to be allowlisted in the Google reCAPTCHA admin console.
+
 ## Deploy
 
 Push to `master` — GitHub Pages serves the repository root.

@@ -40,9 +40,12 @@
   <form id="contact-form" novalidate>
     <label for="email">Email*</label>
     <input id="email" name="email" type="email" autocomplete="email" required />
+    <p id="email-error" hidden>Please enter a valid email address.</p>
 
     <label for="message">Message*</label>
     <textarea id="message" name="message" rows="8" style="width: calc(round(down, 100%, 1ch)); height: calc(var(--line-height) * 10);" required></textarea>
+
+    <div class="g-recaptcha" data-sitekey="6LcLYecUAAAAAJXiz98dtjhRbek8Nu96rOemOv7Y"></div>
 
     <button type="submit">Submit</button>
     <p id="contact-status" role="status"></p>
@@ -50,5 +53,6 @@
 
   <div class="debug-grid"></div>
   <script src="../script.js"></script>
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </body>
 </html>

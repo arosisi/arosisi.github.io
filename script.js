@@ -1,6 +1,6 @@
 // Set this to your Formspree endpoint (e.g. "https://formspree.io/f/xxxxxxxx").
 // Leave empty to keep the contact form disabled until configured.
-const FORM_ENDPOINT = "";
+const FORM_ENDPOINT = "https://formspree.io/f/moqlndod";
 
 const debugToggle = document.querySelector(".debug-toggle");
 if (debugToggle) {
@@ -15,6 +15,29 @@ const contactForm = document.querySelector("#contact-form");
 if (contactForm) {
   const status = document.querySelector("#contact-status");
 
+  const { email, message } = contactForm.elements;
+  const submitButton = contactForm.querySelector("button[type=submit]");
+  const emailError = document.querySelector("#email-error");
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  let sending = false;
+
+  const isEmailValid = () => emailPattern.test(email.value.trim());
+  const canSend = () => isEmailValid() && message.value.trim() !== "";
+
+  const updateSubmitButton = () => {
+    submitButton.disabled = sending || !canSend();
+    if (!email.value || isEmailValid()) {
+      emailError.hidden = true;
+    }
+  };
+
+  contactForm.addEventListener("input", updateSubmitButton);
+  // Complain only after leaving the field, not while still typing.
+  email.addEventListener("blur", () => {
+    emailError.hidden = !email.value || isEmailValid();
+  });
+  updateSubmitButton();
+
   contactForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     status.textContent = "";
@@ -24,8 +47,19 @@ if (contactForm) {
       return;
     }
 
-    const submitButton = contactForm.querySelector("button[type=submit]");
-    submitButton.disabled = true;
+    if (sending || !canSend()) {
+      return;
+    }
+
+    // Added to the form by the reCAPTCHA widget; empty until the box is ticked.
+    const token = contactForm.elements["g-recaptcha-response"]?.value;
+    if (!token) {
+      status.textContent = "Please complete the reCAPTCHA checkbox.";
+      return;
+    }
+
+    sending = true;
+    updateSubmitButton();
     status.textContent = "Submitting...";
 
     try {
@@ -34,6 +68,7 @@ if (contactForm) {
         body: JSON.stringify({
           email: contactForm.elements.email.value,
           message: contactForm.elements.message.value,
+          "g-recaptcha-response": token,
         }),
         headers: {
           Accept: "application/json",
@@ -51,7 +86,10 @@ if (contactForm) {
     } catch (error) {
       status.textContent = `${error.name}: ${error.message}`;
     } finally {
-      submitButton.disabled = false;
+      // Tokens are single-use, so clear the box after success or failure.
+      window.grecaptcha?.reset();
+      sending = false;
+      updateSubmitButton();
     }
   });
 }
