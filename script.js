@@ -2,13 +2,39 @@
 // Leave empty to keep the contact form disabled until configured.
 const FORM_ENDPOINT = "https://formspree.io/f/moqlndod";
 
+const DEBUG_STORAGE_KEY = "debug-mode";
+
 const debugToggle = document.querySelector(".debug-toggle");
 if (debugToggle) {
-  const onDebugToggle = () => {
-    document.body.classList.toggle("debug", debugToggle.checked);
+  const readDebugMode = () => {
+    try {
+      return localStorage.getItem(DEBUG_STORAGE_KEY) === "true";
+    } catch {
+      return false;
+    }
   };
-  debugToggle.addEventListener("change", onDebugToggle);
-  onDebugToggle();
+
+  const applyDebugMode = (enabled) => {
+    debugToggle.checked = enabled;
+    document.body.classList.toggle("debug", enabled);
+  };
+
+  applyDebugMode(readDebugMode());
+
+  debugToggle.addEventListener("change", () => {
+    applyDebugMode(debugToggle.checked);
+    try {
+      localStorage.setItem(DEBUG_STORAGE_KEY, String(debugToggle.checked));
+    } catch {
+      // Storage may be unavailable (e.g. private browsing); toggle still works for this page.
+    }
+  });
+
+  window.addEventListener("storage", (event) => {
+    if (event.key === DEBUG_STORAGE_KEY) {
+      applyDebugMode(event.newValue === "true");
+    }
+  });
 }
 
 const contactForm = document.querySelector("#contact-form");
