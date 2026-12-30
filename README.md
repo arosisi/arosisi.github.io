@@ -2,6 +2,8 @@
 
 Static portfolio built with [The Monospace Web](https://owickstrom.github.io/the-monospace-web/) CSS (`reset.css`, `index.css`). No build step or dependencies.
 
+JetBrains Mono is self-hosted in `fonts/` (variable woff2, SIL Open Font License 1.1; see `fonts/OFL.txt`).
+
 ## Preview locally
 
 ```sh

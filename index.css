@@ -2,7 +2,21 @@
  * By Oskar Wickström
  * Licensed under the MIT License (https://github.com/owickstrom/the-monospace-web/blob/main/LICENSE.md)
  **/
-@import url('https://fonts.cdnfonts.com/css/jetbrains-mono-2');
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: italic;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-latin-italic.woff2") format("woff2");
+}
 
 :root {
   --font-family: "JetBrains Mono", monospace;
@@ -50,6 +64,7 @@ html {
   padding: 0;
   flex-direction: column;
   align-items: center;
+  overflow-y: scroll;
   background: var(--background-color);
   color: var(--text-color);
 }

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="Building the backend for Memries with AI assistance, hard free-tier ceilings, and Cloudflare Workers' 10 ms CPU limit." />
   <title>Two Interesting Constraints Behind a $0 Photo-Sharing Backend | Tom Nguyen</title>
+  <link rel="preload" href="../../fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="../../reset.css" />
   <link rel="stylesheet" href="../../index.css" />
 </head>
@@ -49,8 +50,8 @@
     <p>Building the backend for Memries with AI assistance, hard free-tier ceilings, and Cloudflare Workers' 10 ms CPU limit.</p>
     <p class="credit"><time datetime="2026-12-30">2026-12-30</time></p>
 
-    <p>I recently shipped <strong>Memries</strong>, a small photo app for iOS and Android that shuffles old photos from your camera roll and lets you share favorites with close friends. It was fun to build over the holidays, even when AI wrote all of the code and that none of the engineering problems I ran into were particularly challenging.</p>
-    <p>AI writing 100% of the code is another topic on its own. About the problems I faced, two were interesting that I wanted to share here: keeping the entire production setup strictly at $0 a month, and fitting every request inside Cloudflare Workers' 10 ms CPU budget.</p>
+    <p>I recently shipped <strong>Memries</strong>, a small photo app for iOS and Android that shuffles old photos from your camera roll and lets you share favorites with close friends. It was fun to build over the holidays, even when AI wrote all of the code and none of the engineering problems I ran into were particularly challenging.</p>
+    <p>AI writing 100% of the code is another topic on its own. About the problems I faced, two were interesting enough to share here: keeping the entire production setup strictly at $0 a month, and fitting every request inside Cloudflare Workers' 10 ms CPU budget.</p>
 
     <h3>1. Designing for a $0 ceiling</h3>
     <p>The potential cost lay with the app backend. I wasn't gonna roll my own services, but the typical managed services that AI likes to suggest either start billing the moment you deploy, or they do have a free tier but it's so limited that you will be hit at moderate scale or the moment someone spams your upload endpoint.</p>
