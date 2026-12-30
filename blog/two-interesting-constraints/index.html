@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Building the backend for Memries with AI assistance, hard free-tier ceilings, and Cloudflare Workers' 10 ms CPU limit." />
+  <title>Two Interesting Constraints Behind a $0 Photo-Sharing Backend | Tom Nguyen</title>
+  <link rel="stylesheet" href="../../reset.css" />
+  <link rel="stylesheet" href="../../index.css" />
+</head>
+<body>
+  <table class="header">
+    <tr>
+      <td colspan="2" rowspan="2" class="width-auto">
+        <h1 class="title">Tom Nguyen</h1>
+        <span class="subtitle">Software developer, Vancouver Canada</span>
+      </td>
+      <th>Updated</th>
+      <td class="width-min"><time style="white-space: pre;">2026-12-30</time></td>
+    </tr>
+    <tr>
+      <th>Site</th>
+      <td class="width-min"><a href="https://github.com/arosisi/arosisi.github.io" target="_blank" rel="noopener noreferrer">Source</a></td>
+    </tr>
+  </table>
+
+  <nav aria-label="Main navigation">
+    <a href="../../">Home</a> |
+    <a href="../../about/">About</a> |
+    <a href="../../projects/">Projects</a> |
+    <a href="../../blog/"><strong>Blog</strong></a> |
+    <a href="../../contact/">Contact</a>
+  </nav>
+
+  <label class="debug-toggle-label"><input type="checkbox" class="debug-toggle" /> Debug mode</label>
+
+  <hr />
+
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="../../">Home</a></li>
+      <li><a href="../">Blog</a></li>
+      <li aria-current="page">Two Interesting Constraints</li>
+    </ol>
+  </nav>
+
+  <article>
+    <h2>Two Interesting Constraints Behind a $0 Photo-Sharing Backend</h2>
+    <p>Building the backend for Memries with AI assistance, hard free-tier ceilings, and Cloudflare Workers' 10 ms CPU limit.</p>
+    <p class="credit"><time datetime="2026-12-30">2026-12-30</time></p>
+
+    <p>I recently shipped <strong>Memries</strong>, a small photo app for iOS and Android that shuffles old photos from your camera roll and lets you share favorites with close friends. It was fun to build over the holidays, even when AI wrote all of the code and that none of the engineering problems I ran into were particularly challenging.</p>
+    <p>AI writing 100% of the code is another topic on its own. About the problems I faced, two were interesting that I wanted to share here: keeping the entire production setup strictly at $0 a month, and fitting every request inside Cloudflare Workers' 10 ms CPU budget.</p>
+
+    <h3>1. Designing for a $0 ceiling</h3>
+    <p>The potential cost lay with the app backend. I wasn't gonna roll my own services, but the typical managed services that AI likes to suggest either start billing the moment you deploy, or they do have a free tier but it's so limited that you will be hit at moderate scale or the moment someone spams your upload endpoint.</p>
+    <p>So I did some research (or rather asked AI to look harder for free stuff) and stitched together free tiers across a few services:</p>
+    <ul>
+      <li><strong>Cloudflare Workers</strong> for the HTTP API (100,000 requests/day free).</li>
+      <li><strong>Cloudflare D1</strong> (SQLite) for accounts, friendships, groups, and quota tracking (5 million rows read/day, 100,000 rows written/day, and 500 MB per database free).</li>
+      <li><strong>Cloudflare R2</strong> for temporary photo storage (10 GB/month free), treating the server like a relay rather than an archive: photos are deleted once delivered, or after 30 days.</li>
+      <li><strong>Resend</strong> for password resets and verification emails (100 emails/day free).</li>
+      <li><strong>GitHub Actions</strong> on a daily schedule to hit a token-protected cleanup endpoint.</li>
+    </ul>
+    <p>With AI, putting a stack like this together is way easier than before, to the point of feeling effortless, but there is something satisfying about baking hard caps into the system so it cannot accidentally cross into paid usage. Every upload checks a global <code>r2_bytes</code> counter with an 8 GB ceiling, a 5,000-upload daily global cap, and a 25-upload daily limit per user in a single atomic SQL batch. You sleep well at night, knowing that you won't get a surprise bill when you wake up.</p>
+
+    <h3>2. Living inside 10 ms of CPU</h3>
+    <p>Cloudflare's Free plan gives each Worker invocation 10 ms of CPU time, <em>not</em> network or database I/O wait time, <em>only</em> CPU time.</p>
+    <p>This 10 ms budget is actually very generous if you stay out of your own way:</p>
+    <ul>
+      <li><strong>Skip unnecessary stream wrappers.</strong> Early on, my 1 MB photo upload route took 12 to 19 ms of warm CPU time because I was piping the request body through <code>TransformStream</code> and <code>FixedLengthStream</code> to verify byte length. Dropping those wrappers and streaming the raw body straight into R2 (letting the edge and R2's own response report size) cut the route down to 5-6 ms cold and 2 ms warm.</li>
+      <li><strong>Prime keys and schemas at module load.</strong> Importing HMAC/JWT keys via Web Crypto and compiling Zod schemas on the first request eats precious milliseconds. Running a lightweight prime step in global scope moves that work outside the request budget.</li>
+      <li><strong>Batch D1 round trips.</strong> Collapsing quota checks, storage ceiling checks, and memory inserts into a single <code>db.batch()</code> keeps cold starts across 40+ routes around 5-9 ms, with warm requests running in 1-3 ms.</li>
+    </ul>
+    <p>What makes the 10 ms limit interesting is that once you have the pattern working, it becomes a reusable blueprint. Knowing you can run auth, rate limiting, data uploads, and scheduled cleanup globally at the edge for free opens up a lot of room to build small side projects without worrying about cloud bills.</p>
+
+    <p>If you want to see the app itself, it is live at <a href="https://simple-anything.com/memories/" target="_blank" rel="noopener noreferrer">Memries</a>.</p>
+  </article>
+
+  <div class="debug-grid"></div>
+  <script src="../../script.js"></script>
+</body>
+</html>
